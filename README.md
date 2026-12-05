@@ -2,6 +2,9 @@
 
 COMP3314 Introduction to Machine Learning (HKU) — Group 31 course project.
 
+> Fork of the team repository [Ismayil06/COMP3314_Isolation_Forest](https://github.com/Ismayil06/COMP3314_Isolation_Forest).
+> Commit history and authorship are unchanged. My contributions are listed under [Team and Contributions](#team-and-contributions).
+
 We implement **Isolation Forest** (Liu, Ting & Zhou, ICDM 2008) from scratch in Python and test
 the paper's main claims on the Kaggle credit card fraud data set (284,807 transactions, 0.17% fraud).
 We also implement **SCiForest** (Liu, Ting & Zhou, ECML PKDD 2010) from scratch as an extension.
@@ -16,6 +19,31 @@ We also implement **SCiForest** (Liu, Ting & Zhou, ECML PKDD 2010) from scratch 
   average precision (0.236 vs 0.162), and a direct test finds no masking between frauds. SCiForest,
   designed for clustered anomalies, does worse than iForest here. Together this suggests the frauds
   are scattered rather than clustered.
+
+## Team and Contributions
+
+Four-person team. Each member owned separate parts of the code, as the commit history shows.
+
+| Member | GitHub | Owned |
+|---|---|---|
+| Tom Xu | [@tieronedistribution](https://github.com/tieronedistribution) | Core Isolation Forest (`src/iforest/`): c(n), iTree, PathLength, iForest, anomaly score; check against scikit-learn; core unit tests; final README |
+| Anthony Willyam | [@anthonylyam](https://github.com/anthonylyam) | Credit card data loader; C3 (sub-sampling size ψ) and C4 (number of trees) experiments |
+| Ismayil | [@Ismayil06](https://github.com/Ismayil06) | Repository setup; C1 (paper defaults on fraud data) |
+| Buen Hoxha | [@BHoxhaAL](https://github.com/BHoxhaAL) | C8 and C11, below |
+
+**My work (Buen Hoxha):**
+- **SCiForest extension (C11).** Implemented SCiForest from scratch (`src/sciforest/`): hyperplane
+  splits chosen by Sdgain, with the acceptable-range rule. Verified it on synthetic data, where it keeps
+  AUC 0.86 at 30% clustered contamination while iForest falls to 0.21. Then showed it does *worse* than
+  iForest on the fraud data (AP 0.035 vs 0.148) and traced why: a 256-row sample holds 0.4 frauds on
+  average, so SCiForest isolates extreme genuine transactions instead (94% of its top 0.1%).
+- **Masking and sub-sampling (C8).** Designed a direct masking test (path-length slope per extra fraud
+  in a tree's sample, 500 trees per ψ), found no masking, and showed the whole data set beats ψ = 256
+  on average precision (0.236 vs 0.162), the opposite of the paper's Fig. 4. Showed that the paper's
+  s ≥ 0.6 cut-off flags different shares of transactions as ψ changes.
+- **Fraud metrics** (`src/utils/metrics.py`): precision@k and recall at a review budget, used by
+  every experiment, plus plotting helpers.
+- **16 unit tests** (`tests/test_sciforest.py`, `tests/test_metrics.py`).
 
 ---
 
@@ -56,7 +84,7 @@ page above and place it at `data/raw/creditcard.csv`.
 Requires **Python 3.9 or newer**.
 
 ```bash
-git clone https://github.com/Ismayil06/COMP3314_Isolation_Forest.git
+git clone https://github.com/BHoxhaAL/COMP3314_Isolation_Forest.git
 cd COMP3314_Isolation_Forest
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
